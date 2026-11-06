@@ -446,30 +446,32 @@ const projectsData = [
   {
     image: "images/localllm-serve-ticket3.png",
     title: "LocalLLM Support Copilot",
-    meta: "Self-Hosted AI Customer-Support Copilot · Local Qwen3-8B-AWQ Inference via vLLM",
-    tags: ["LLM", "vLLM", "Qwen3", "FastAPI", "Next.js", "Tool Calling", "Supabase"],
+    meta: "Self-Hosted AI Customer-Support Copilot · Local Inference, RAG, Controlled Tools & MCP",
+    tags: ["RAG", "vLLM", "Qwen3", "FastAPI", "Next.js", "Tool Calling", "MCP"],
     body: `
       <div class="modal-section">
         <h4>Overview</h4>
-        <p>Self-hosted AI customer-support copilot using Qwen3-8B-AWQ, vLLM, FastAPI, Next.js, and Supabase PostgreSQL with verified order and payment tool workflows.</p>
-        <p>It is a full-stack, self-hosted customer-support copilot: the browser client is built with Next.js, the backend exposes FastAPI APIs, the AI agent runs Qwen3-8B-AWQ served locally through vLLM, and business data is stored in Supabase PostgreSQL.</p>
+        <p>A self-hosted AI customer-support copilot powered by Qwen3-8B-AWQ and vLLM. Combines RAG for company policy retrieval, LLM tool calling for order and payment lookups, and MCP integration for product search to generate context-aware support response drafts.</p>
+        <p>Support agents manage tickets, analyze issues, and review editable replies grounded in retrieved policies and tool results. Retrieved context supports the draft; it does not guarantee factual correctness.</p>
       </div>
       <div class="modal-section">
         <h4>Architecture</h4>
-        <p>Next.js → FastAPI → OpenAI Python SDK → vLLM → Qwen3-8B-AWQ → RTX 4070</p>
-        <p>The FastAPI backend also connects to Supabase PostgreSQL, which persists support tickets and backs the order and payment tools used to retrieve verified business data.</p>
+        <p>Next.js → FastAPI → policy retrieval and controlled tool agent → OpenAI Python SDK → vLLM → Qwen3-8B-AWQ</p>
+        <p>FastAPI connects to Supabase PostgreSQL for tickets and order/payment lookups, retrieves top-3 policy chunks from a Markdown knowledge base using local embeddings, and accesses Kapruka product search through MCP. Docker Compose packages the frontend and backend; vLLM, Supabase, and Kapruka remain external services.</p>
       </div>
       <div class="modal-section">
         <h4>Key Features</h4>
         <ul>
-          <li>Create and manage support tickets.</li>
-          <li>Analyze tickets using the local Qwen3 model.</li>
-          <li>Use order and payment tools to retrieve verified business data.</li>
-          <li>Dynamic per-request tool availability.</li>
-          <li>Deterministic order and payment identifier validation.</li>
-          <li>Editable AI reply draft and verified facts in the frontend.</li>
-          <li>Automated backend and service tests.</li>
-          <li>Direct vLLM latency and concurrency benchmarking.</li>
+          <li>Ticket CRUD and structured AI ticket analysis with Pydantic output validation.</li>
+          <li>Local Qwen3-8B-AWQ inference through vLLM's OpenAI-compatible API.</li>
+          <li>RAG-based company policy retrieval using local CPU embeddings and an in-memory index.</li>
+          <li>Controlled LLM tool calling for order/payment lookups with request-specific tool access and identifier validation.</li>
+          <li>Read-only Kapruka MCP product search; order creation and tracking are blocked.</li>
+          <li>Editable AI-generated support replies with policy context and a separate list of verified tool-derived facts.</li>
+          <li>Input validation, explicit AI client timeouts, and AI service error handling.</li>
+          <li>Correlated JSON tracing of retrieval, LLM, and tool execution timing and outcomes.</li>
+          <li>Offline automated tests with mocked AI/MCP services, plus RAG and agent evaluation scripts.</li>
+          <li>Docker Compose for frontend/backend containerization and GitHub Actions CI for offline backend tests and frontend TypeScript checks.</li>
         </ul>
       </div>
       <div class="modal-section">
@@ -480,11 +482,11 @@ const projectsData = [
           <li>4 concurrent: <strong>3.37 s</strong> total</li>
           <li>8 concurrent: <strong>10.60 s</strong> total</li>
         </ul>
-        <p>These are client-observed latency measurements from direct vLLM benchmarking. They do not demonstrate GPU saturation, a specific vLLM scheduler behaviour, perfect Qwen3 tool selection, or production-scale capacity.</p>
+        <p>Recorded on 2026-09-30 with Qwen3-8B-AWQ on an RTX 4070 12 GB, using a one-sentence vLLM explanation prompt and max_tokens=64. Sequential average covers 10 requests; concurrent values are batch totals. These client-observed, direct vLLM measurements exclude FastAPI, RAG, tools, and the database and do not establish end-to-end latency or production capacity.</p>
       </div>
       <div class="modal-section">
         <h4>Tech Stack</h4>
-        <p>Next.js, React, TypeScript, Tailwind CSS, FastAPI, Pydantic, SQLAlchemy, Supabase PostgreSQL, OpenAI Python SDK, vLLM, Qwen/Qwen3-8B-AWQ, WSL2, NVIDIA RTX 4070 12 GB, pytest.</p>
+        <p>Next.js, React, TypeScript, Tailwind CSS; Python, FastAPI, Pydantic, SQLAlchemy; Supabase PostgreSQL; Qwen3-8B-AWQ, vLLM, OpenAI Python SDK; Sentence Transformers, BAAI/bge-small-en-v1.5; Model Context Protocol (MCP); Docker Compose, GitHub Actions, pytest.</p>
       </div>
     `,
     links: [
