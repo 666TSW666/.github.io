@@ -158,7 +158,7 @@ a {
 }
 
 .project-body p {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   margin: 0.5rem 0 0.8rem;
   flex: 1;
 }
@@ -215,7 +215,8 @@ a {
 
 .project-details:focus-visible,
 .modal-content button:focus-visible,
-.modal-content a:focus-visible {
+.modal-content a:focus-visible,
+.benchmark-table-wrap:focus-visible {
   outline: 3px solid #7c3aed;
   outline-offset: 3px;
   border-radius: 4px;
@@ -326,7 +327,7 @@ a {
 }
 
 .modal-content h2 {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   border-bottom: 3px solid #7c3aed;
   padding-bottom: 0.35rem;
   margin-bottom: 1.2rem;
@@ -341,19 +342,20 @@ a {
 }
 
 .modal-content .modal-section {
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.modal-content .modal-section h4 {
-  font-size: 0.95rem;
+.modal-content .modal-section h3 {
+  font-size: 1.05rem;
   color: #6d28d9;
-  margin-bottom: 0.3rem;
-  font-weight: 600;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .modal-content .modal-section p,
 .modal-content .modal-section li {
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: #444;
   line-height: 1.7;
 }
@@ -361,6 +363,105 @@ a {
 .modal-content .modal-section ul {
   padding-left: 1.2rem;
   list-style: disc;
+}
+
+
+.modal-content .modal-section p + p,
+.modal-content .modal-section figure + p,
+.modal-content .modal-section .benchmark-table-wrap + p {
+  margin-top: 0.75rem;
+}
+
+.modal-content .modal-section li + li {
+  margin-top: 0.45rem;
+}
+
+.architecture-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.9rem;
+}
+
+.architecture-route strong {
+  width: 100%;
+  color: #666;
+}
+
+.architecture-node {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.3rem 0.55rem;
+  border-radius: 6px;
+  background: #f3e8ff;
+  color: #6d28d9;
+}
+
+.architecture-flow figcaption {
+  font-size: 0.9rem;
+  color: #444;
+}
+
+/* Keep benchmark columns readable; contain horizontal scrolling in the modal. */
+.benchmark-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.benchmark-table {
+  width: 100%;
+  min-width: 30rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.benchmark-table caption {
+  text-align: left;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.benchmark-table th,
+.benchmark-table td {
+  padding: 0.5rem 0.35rem;
+  border-bottom: 1px solid #e8e8e8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.benchmark-table thead th {
+  background: #f3e8ff;
+  color: #6d28d9;
+}
+
+.benchmark-table td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.tech-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.tech-stack > div {
+  min-width: 0;
+}
+
+.tech-stack dt {
+  color: #6d28d9;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tech-stack dd {
+  color: #444;
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
 .modal-content .modal-tags {
@@ -491,21 +592,45 @@ const projectsData = [
   {
     image: "images/localllm-serve-ticket3.png",
     title: "LocalLLM Support Copilot",
+    summary: "Self-hosted AI support copilot combining Qwen3-8B-AWQ inference via vLLM, policy RAG, controlled order/payment tool calling, and MCP product search to draft context-aware replies using retrieved policies and tool results.",
+    cardTags: ["Qwen3", "vLLM", "RAG", "Tool Calling", "MCP"],
     meta: "Self-Hosted AI Customer-Support Copilot · Local Inference, RAG, Controlled Tools & MCP",
     tags: ["RAG", "vLLM", "Qwen3", "FastAPI", "Next.js", "Tool Calling", "MCP"],
     body: `
       <div class="modal-section">
-        <h4>Overview</h4>
+        <h3>Overview</h3>
         <p>A self-hosted AI customer-support copilot powered by Qwen3-8B-AWQ and vLLM. Combines RAG for company policy retrieval, LLM tool calling for order and payment lookups, and MCP integration for product search to generate context-aware support response drafts.</p>
         <p>Support agents manage tickets, analyze issues, and review editable replies grounded in retrieved policies and tool results. Retrieved context supports the draft; it does not guarantee factual correctness.</p>
       </div>
       <div class="modal-section">
-        <h4>Architecture</h4>
-        <p>Next.js → FastAPI → policy retrieval and controlled tool agent → OpenAI Python SDK → vLLM → Qwen3-8B-AWQ</p>
+        <h3>Architecture</h3>
+        <figure class="architecture-flow">
+          <div class="architecture-route">
+            <strong>Application</strong>
+            <span class="architecture-node">Next.js</span><span aria-hidden="true">↔</span><span class="architecture-node">FastAPI</span>
+          </div>
+          <div class="architecture-route">
+            <strong>Policy retrieval → agent context</strong>
+            <span class="architecture-node">Markdown policies</span><span aria-hidden="true">→</span><span class="architecture-node">Local embeddings / top-3 retrieval</span><span aria-hidden="true">→</span><span class="architecture-node">Tool agent</span>
+          </div>
+          <div class="architecture-route">
+            <strong>Agent inference</strong>
+            <span class="architecture-node">Controlled tool agent</span><span aria-hidden="true">↔</span><span class="architecture-node">OpenAI Python SDK</span><span aria-hidden="true">↔</span><span class="architecture-node">vLLM / Qwen3-8B-AWQ</span>
+          </div>
+          <div class="architecture-route">
+            <strong>Internal tools · optional</strong>
+            <span class="architecture-node">Tool agent</span><span aria-hidden="true">↔</span><span class="architecture-node">Order/payment tools</span><span aria-hidden="true">↔</span><span class="architecture-node">Supabase PostgreSQL</span>
+          </div>
+          <div class="architecture-route">
+            <strong>External product search · optional</strong>
+            <span class="architecture-node">Tool agent</span><span aria-hidden="true">↔</span><span class="architecture-node">Kapruka MCP product search</span>
+          </div>
+          <figcaption>Policy retrieval supplies context to the agent. The agent can alternate model calls with allowed internal tool execution or external MCP product search before returning a reply; tools run only when selected and permitted.</figcaption>
+        </figure>
         <p>FastAPI connects to Supabase PostgreSQL for tickets and order/payment lookups, retrieves top-3 policy chunks from a Markdown knowledge base using local embeddings, and accesses Kapruka product search through MCP. Docker Compose packages the frontend and backend; vLLM, Supabase, and Kapruka remain external services.</p>
       </div>
       <div class="modal-section">
-        <h4>Key Features</h4>
+        <h3>Key Features</h3>
         <ul>
           <li>Ticket CRUD and structured AI ticket analysis with Pydantic output validation.</li>
           <li>Local Qwen3-8B-AWQ inference through vLLM's OpenAI-compatible API.</li>
@@ -520,18 +645,33 @@ const projectsData = [
         </ul>
       </div>
       <div class="modal-section">
-        <h4>Benchmark</h4>
-        <ul>
-          <li>Sequential: approximately <strong>3.06 s</strong> average per request</li>
-          <li>2 concurrent: <strong>3.07 s</strong> total</li>
-          <li>4 concurrent: <strong>3.37 s</strong> total</li>
-          <li>8 concurrent: <strong>10.60 s</strong> total</li>
-        </ul>
+        <h3>Benchmark</h3>
+        <div class="benchmark-table-wrap" role="region" aria-label="LocalLLM benchmark results" tabindex="0">
+        <table class="benchmark-table">
+          <caption>Direct vLLM latency</caption>
+          <thead>
+            <tr><th scope="col">Workload</th><th scope="col">Measurement</th><th scope="col">Duration</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">10 sequential requests</th><td>Average per request</td><td>Approximately <strong>3.06 s</strong></td></tr>
+            <tr><th scope="row">2 concurrent requests</th><td>Batch total</td><td><strong>3.07 s</strong></td></tr>
+            <tr><th scope="row">4 concurrent requests</th><td>Batch total</td><td><strong>3.37 s</strong></td></tr>
+            <tr><th scope="row">8 concurrent requests</th><td>Batch total</td><td><strong>10.60 s</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
         <p>Recorded on 2026-09-30 with Qwen3-8B-AWQ on an RTX 4070 12 GB, using a one-sentence vLLM explanation prompt and max_tokens=64. Sequential average covers 10 requests; concurrent values are batch totals. These client-observed, direct vLLM measurements exclude FastAPI, RAG, tools, and the database and do not establish end-to-end latency or production capacity.</p>
       </div>
       <div class="modal-section">
-        <h4>Tech Stack</h4>
-        <p>Next.js, React, TypeScript, Tailwind CSS; Python, FastAPI, Pydantic, SQLAlchemy; Supabase PostgreSQL; Qwen3-8B-AWQ, vLLM, OpenAI Python SDK; Sentence Transformers, BAAI/bge-small-en-v1.5; Model Context Protocol (MCP); Docker Compose, GitHub Actions, pytest.</p>
+        <h3>Tech Stack</h3>
+        <dl class="tech-stack">
+          <div><dt>Frontend</dt><dd>Next.js, React, TypeScript, Tailwind CSS</dd></div>
+          <div><dt>Backend</dt><dd>Python, FastAPI, Pydantic, SQLAlchemy</dd></div>
+          <div><dt>Database</dt><dd>Supabase PostgreSQL</dd></div>
+          <div><dt>AI/LLM</dt><dd>Qwen3-8B-AWQ, vLLM, OpenAI Python SDK</dd></div>
+          <div><dt>Retrieval/MCP</dt><dd>Sentence Transformers, BAAI/bge-small-en-v1.5, Model Context Protocol (MCP)</dd></div>
+          <div><dt>Testing/Infrastructure</dt><dd>Docker Compose, GitHub Actions, pytest</dd></div>
+        </dl>
       </div>
     `,
     links: [
@@ -541,15 +681,17 @@ const projectsData = [
   {
     image: "images/smart-office.png",
     title: "Smart Office Asset Management AI",
+    summary: "Production-style AI web app automating office asset detection and inventory management using YOLO, with Google OAuth, room management, and PostgreSQL-backed RESTful APIs.",
+    cardTags: ["Computer Vision", "YOLO", "FastAPI", "Next.js", "Supabase"],
     meta: "Full-Stack AI Web Application for Office Asset Detection and Inventory Management",
     tags: ["Computer Vision", "YOLO", "FastAPI", "Next.js", "Supabase", "PostgreSQL"],
     body: `
       <div class="modal-section">
-        <h4>Overview</h4>
+        <h3>Overview</h3>
         <p>Built a production-style AI web application that automates office asset detection and inventory management. The system uses a YOLO object detection model to identify office assets from uploaded images, allowing authenticated users to review detections, organize assets into rooms, and maintain a persistent inventory through a FastAPI backend, Next.js frontend, and PostgreSQL database.</p>
       </div>
       <div class="modal-section">
-        <h4>Key Features</h4>
+        <h3>Key Features</h3>
         <ul>
           <li>Detect office assets (chairs, desks and monitors) from uploaded images using a custom YOLO26 object detection model.</li>
           <li>Implement secure Google OAuth authentication with user profile management.</li>
@@ -560,7 +702,7 @@ const projectsData = [
         </ul>
       </div>
       <div class="modal-section">
-        <h4>Tech Stack</h4>
+        <h3>Tech Stack</h3>
         <p>FastAPI, SQLAlchemy (backend), Next.js, TypeScript (frontend), Supabase (PostgreSQL), YOLO (object detection), Google OAuth, Supabase Auth (authentication), Vercel, Render (deployment).</p>
       </div>
     `,
@@ -572,15 +714,17 @@ const projectsData = [
   {
     image: "images/QARR_QGF2.drawio.png",
     title: "QARR-QGF: A Dual-Module Data Augmentation Framework for Enhanced Few-Shot Question Answering",
+    summary: "Dual-module data augmentation for few-shot question answering, achieving up to 82.3% F1 in 16-shot settings with T5, BART, and Longformer on SQuAD, HotpotQA, and Natural Questions.",
+    cardTags: ["NLP", "PyTorch", "Transformers", "T5/BART", "Few-Shot Learning"],
     meta: "Master Research Project (2023–2025) · IEEE Access, 2025",
     tags: ["NLP", "PyTorch", "Transformers", "T5/BART", "Few-Shot Learning"],
     body: `
       <div class="modal-section">
-        <h4>Overview</h4>
+        <h3>Overview</h3>
         <p>Developed a dual-module data augmentation framework (QARR-QGF) to improve few-shot question answering performance in low-resource settings.</p>
       </div>
       <div class="modal-section">
-        <h4>Key Achievements</h4>
+        <h3>Key Achievements</h3>
         <ul>
           <li>Fine-tuned T5, BART, and Longformer models on SQuAD, HotpotQA, and Natural Questions</li>
           <li>Achieved up to <strong>82.3% F1 Score</strong> in the 16-shot setting</li>
@@ -588,7 +732,7 @@ const projectsData = [
         </ul>
       </div>
       <div class="modal-section">
-        <h4>Deliverable</h4>
+        <h3>Deliverable</h3>
         <p>Developed an interactive Django-based QA web application integrating trained transformer models for context-aware question answering using custom text or Wikipedia articles.</p>
       </div>
     `,
@@ -599,15 +743,17 @@ const projectsData = [
   {
     image: "images/QARR-FSQA.png",
     title: "QARR-FSQA: Question-Answer Replacement and Removal Pretraining Framework for Few-Shot Question Answering",
+    summary: "Few-shot question answering research using question-answer replacement and removal pretraining objectives to improve model generalisation and learn robust representations for low-resource QA tasks.",
+    cardTags: ["NLP", "Few-Shot Learning", "Pretraining", "LLM"],
     meta: "IEEE Access, 2024",
     tags: ["NLP", "Few-Shot Learning", "Pretraining", "LLM"],
     body: `
       <div class="modal-section">
-        <h4>Overview</h4>
+        <h3>Overview</h3>
         <p>Proposed a novel pretraining framework that uses question-answer replacement and removal strategies to enhance few-shot question answering performance.</p>
       </div>
       <div class="modal-section">
-        <h4>Key Contributions</h4>
+        <h3>Key Contributions</h3>
         <ul>
           <li>Designed pretraining objectives that improve model generalisation by learning robust representations</li>
           <li>Demonstrated effectiveness of replacement and removal strategies for low-resource QA tasks</li>
@@ -621,22 +767,24 @@ const projectsData = [
   {
     image: "images/food%20detection.drawio.png",
     title: "Food Detection and Recognition with Deep Learning: A Comparative Study",
+    summary: "Comparative study of six food-detection models across three public datasets with 45K+ images, including YOLOv5 and Faster R-CNN, with a top-performing model achieving 0.931 mAP.",
+    cardTags: ["Computer Vision", "YOLOv5", "Faster R-CNN", "TensorFlow"],
     meta: "Final Year Project (2021–2022) · ICoICT 2023",
     tags: ["Computer Vision", "YOLOv5", "Faster R-CNN", "TensorFlow"],
     body: `
       <div class="modal-section">
-        <h4>Overview</h4>
+        <h3>Overview</h3>
         <p>Conducted a comparative study of six object detection models across three public datasets (45K+ images) for multi-class food detection.</p>
       </div>
       <div class="modal-section">
-        <h4>Models Evaluated</h4>
+        <h3>Models Evaluated</h3>
         <ul>
           <li>YOLOv5, Faster R-CNN, RetinaNet, SSD, and other architectures</li>
           <li>Top-performing model achieved <strong>0.931 mAP</strong></li>
         </ul>
       </div>
       <div class="modal-section">
-        <h4>Implementation</h4>
+        <h3>Implementation</h3>
         <p>Developed end-to-end training pipelines including dataset preprocessing, annotation conversion, image augmentation, hyperparameter tuning, and mAP-based evaluation.</p>
       </div>
     `,
@@ -655,13 +803,13 @@ projectsData.forEach((data, index) => {
   card.setAttribute("onclick", `openModal(${index}, this.querySelector('.project-details'))`);
 
   let imageHtml = data.image ? `<img src="${data.image}" alt="${data.title}" class="project-image" loading="lazy">` : "";
-  let tagsHtml = data.tags.map(t => `<span>${t}</span>`).join("");
+  let tagsHtml = data.cardTags.map(t => `<span>${t}</span>`).join("");
 
   card.innerHTML = `
     ${imageHtml}
     <div class="project-body">
       <h3>${data.title}</h3>
-      <p>${data.body.match(/<p>(.*?)<\/p>/)?.[1] || ""}</p>
+      <p>${data.summary}</p>
       <div class="project-tags">${tagsHtml}</div>
       <button type="button" class="click-hint project-details" onclick="event.stopPropagation(); openModal(${index}, this)">View project details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
     </div>
