@@ -105,11 +105,12 @@ a {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 1.5rem;
 }
 
 .project-card {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   border: 1px solid #e8e8e8;
@@ -139,6 +140,8 @@ a {
 }
 
 .project-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 1.4rem;
   display: flex;
   flex-direction: column;
@@ -195,10 +198,29 @@ a {
 
 .project-card .click-hint {
   font-size: 0.75rem;
-  color: #aaa;
+  color: #5b21b6;
   margin-top: 0.5rem;
   text-align: right;
 }
+
+.project-card .project-details {
+  align-self: flex-end;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  color: #5b21b6;
+  cursor: pointer;
+}
+
+.project-details:focus-visible,
+.modal-content button:focus-visible,
+.modal-content a:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 
 /* =========================
    EMPTY STATE
@@ -231,6 +253,7 @@ a {
   left: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   z-index: 1000;
@@ -243,12 +266,15 @@ a {
 }
 
 .modal-content {
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border-radius: 16px;
   width: 90%;
   max-width: 700px;
   max-height: 85vh;
-  overflow-y: auto;
+  max-height: 85dvh;
+  overflow: hidden;
   padding: 2rem;
   position: relative;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
@@ -260,10 +286,22 @@ a {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+.modal-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  /* Keep focus outlines inside the scroll area without changing text alignment. */
+  padding: 6px;
+  margin: -6px;
+}
+
 .modal-close {
-  position: absolute;
-  top: 1rem;
-  right: 1.2rem;
+  align-self: flex-end;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.5rem;
   background: none;
   border: none;
   font-size: 1.5rem;
@@ -298,7 +336,7 @@ a {
 
 .modal-content .modal-meta {
   font-size: 0.9rem;
-  color: #888;
+  color: #666;
   margin-bottom: 1rem;
 }
 
@@ -343,12 +381,17 @@ a {
 
 .modal-content .modal-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-top: 1.2rem;
 }
 
 .modal-content .modal-links a {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 0.6rem 1.2rem;
@@ -425,14 +468,16 @@ footer p {
 
   <!-- ===== MODAL ===== -->
   <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
-    <div class="modal-content" id="modalContent">
-      <button class="modal-close" onclick="closeModal()">&times;</button>
-      <div id="modalImageContainer"></div>
-      <h2 id="modalTitle"></h2>
-      <div class="modal-meta" id="modalMeta"></div>
-      <div class="modal-tags" id="modalTags"></div>
-      <div id="modalBody"></div>
-      <div class="modal-links" id="modalLinks"></div>
+    <div class="modal-content" id="modalContent" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close project details">&times;</button>
+      <div class="modal-scroll" id="modalScroll">
+        <div id="modalImageContainer"></div>
+        <h2 id="modalTitle"></h2>
+        <div class="modal-meta" id="modalMeta"></div>
+        <div class="modal-tags" id="modalTags"></div>
+        <div id="modalBody"></div>
+        <div class="modal-links" id="modalLinks"></div>
+      </div>
     </div>
   </div>
 
@@ -607,7 +652,7 @@ const grid = document.getElementById("projectsGrid");
 projectsData.forEach((data, index) => {
   const card = document.createElement("div");
   card.className = "project-card";
-  card.setAttribute("onclick", `openModal(${index})`);
+  card.setAttribute("onclick", `openModal(${index}, this.querySelector('.project-details'))`);
 
   let imageHtml = data.image ? `<img src="${data.image}" alt="${data.title}" class="project-image" loading="lazy">` : "";
   let tagsHtml = data.tags.map(t => `<span>${t}</span>`).join("");
@@ -618,14 +663,21 @@ projectsData.forEach((data, index) => {
       <h3>${data.title}</h3>
       <p>${data.body.match(/<p>(.*?)<\/p>/)?.[1] || ""}</p>
       <div class="project-tags">${tagsHtml}</div>
-      <div class="click-hint">Click for details <i class="fa-solid fa-arrow-right"></i></div>
+      <button type="button" class="click-hint project-details" onclick="event.stopPropagation(); openModal(${index}, this)">View project details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
     </div>
   `;
 
   grid.appendChild(card);
 });
 
-function openModal(index) {
+let modalOpener = null;
+let backgroundState = [];
+let previousBodyOverflow = "";
+
+function openModal(index, opener = document.activeElement) {
+  const overlay = document.getElementById("modalOverlay");
+  if (overlay.classList.contains("active")) return;
+  modalOpener = opener;
   const data = projectsData[index];
   if (data.image) {
     document.getElementById("modalImageContainer").innerHTML = `<img src="${data.image}" alt="${data.title}" class="modal-image">`;
@@ -639,13 +691,26 @@ function openModal(index) {
   document.getElementById("modalLinks").innerHTML = data.links.map(l =>
     `<a href="${l.href}" target="_blank" class="${l.primary ? 'btn-modal-primary' : 'btn-modal-secondary'}"><i class="${l.icon}"></i> ${l.text}</a>`
   ).join("");
-  document.getElementById("modalOverlay").classList.add("active");
+  previousBodyOverflow = document.body.style.overflow;
+  backgroundState = Array.from(document.body.children)
+    .filter(element => element !== overlay && !["SCRIPT", "STYLE"].includes(element.tagName))
+    .map(element => ({ element, inert: element.inert }));
+  backgroundState.forEach(({ element }) => { element.inert = true; });
+  overlay.classList.add("active");
   document.body.style.overflow = "hidden";
+  document.getElementById("modalScroll").scrollTop = 0;
+  overlay.querySelector(".modal-close").focus({ preventScroll: true });
 }
 
 function closeModal() {
-  document.getElementById("modalOverlay").classList.remove("active");
-  document.body.style.overflow = "";
+  const overlay = document.getElementById("modalOverlay");
+  if (!overlay.classList.contains("active")) return;
+  overlay.classList.remove("active");
+  backgroundState.forEach(({ element, inert }) => { element.inert = inert; });
+  backgroundState = [];
+  document.body.style.overflow = previousBodyOverflow;
+  if (modalOpener && modalOpener.isConnected) modalOpener.focus();
+  modalOpener = null;
 }
 
 function closeModalOutside(event) {
@@ -655,7 +720,34 @@ function closeModalOutside(event) {
 }
 
 document.addEventListener("keydown", function(e) {
-  if (e.key === "Escape") closeModal();
+  if (!document.getElementById("modalOverlay").classList.contains("active")) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeModal();
+    return;
+  }
+  if (e.key !== "Tab") return;
+
+  const modal = document.getElementById("modalContent");
+  const focusable = Array.from(modal.querySelectorAll(
+    'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+  )).filter(element => element.getClientRects().length > 0);
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+
+  if (!first) {
+    e.preventDefault();
+    modal.focus();
+  } else if (!focusable.includes(document.activeElement)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  } else if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
 });
 
   </script>
